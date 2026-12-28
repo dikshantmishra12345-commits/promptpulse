@@ -7,3 +7,6 @@ dist
 .DS_Store
 android/app/build
 android/.gradle
+.vercel
+.env*
+!.env.example
