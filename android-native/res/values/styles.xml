@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:colorBackground">@color/bg_dark</item>
+        <item name="android:statusBarColor">@color/bg_dark</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorPrimary">@color/accent_violet</item>
+        <item name="android:colorAccent">@color/accent_violet</item>
+    </style>
+
+    <color name="bg_dark">#090b10</color>
+    <color name="accent_violet">#8b5cf6</color>
+    <color name="accent_sky">#38bdf8</color>
+</resources>

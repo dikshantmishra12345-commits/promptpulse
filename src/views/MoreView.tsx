@@ -7,6 +7,7 @@ import {
   Mail,
   RotateCcw,
   ShieldCheck,
+  Smartphone,
   TrendingUp,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -30,6 +31,8 @@ export function MoreView() {
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const isAndroidApp =
+    typeof navigator !== 'undefined' && navigator.userAgent.includes('PromptPulseAndroid');
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,6 +206,33 @@ export function MoreView() {
             app without deleting history or breaking backups.
           </p>
         </div>
+      </section>
+
+      {/* Android App Install Banner */}
+      <section className="rounded-3xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/12 to-[#0f1422] p-5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-300">
+            <Smartphone className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-white">
+              {isAndroidApp ? 'PromptPulse Android App' : 'Get the Android App'}
+            </h2>
+            <p className="text-xs text-slate-300/85 truncate">
+              {isAndroidApp
+                ? 'Installed v1.0.0 • Auto-syncing with live updates'
+                : 'Install the lightweight APK (189 KB) with offline mode'}
+            </p>
+          </div>
+        </div>
+        {!isAndroidApp && (
+          <a
+            href="./download/"
+            className="shrink-0 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-2 text-xs font-bold text-slate-950 transition"
+          >
+            Install APK
+          </a>
+        )}
       </section>
 
       {/* Utilities */}
