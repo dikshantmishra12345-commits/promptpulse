@@ -5,7 +5,6 @@ export const STORAGE_KEYS = {
   prompts: 'promptpulse_prompts_v1',
   favorites: 'promptpulse_favorites_v1',
   recent: 'promptpulse_recent_v1',
-  adminSession: 'promptpulse_admin_session_v1',
   mySubmissions: 'promptpulse_my_submissions_v1',
 } as const;
 

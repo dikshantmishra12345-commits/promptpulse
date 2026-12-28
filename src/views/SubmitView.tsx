@@ -108,7 +108,7 @@ export function SubmitView() {
           <div>
             <p className="font-semibold">Prompt sent for verification!</p>
             <p className="text-emerald-300/80">
-              Tip: Open <span className="font-semibold">More → Admin Panel</span> (demo PIN: 1234) to test approving it right now.
+              Our team will review it in the Admin Queue and publish it with your creator credit once approved.
             </p>
           </div>
         </div>

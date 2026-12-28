@@ -29,8 +29,6 @@ import {
   supabase,
 } from '../lib/supabase';
 
-const DEMO_ADMIN_PIN = '1234';
-
 interface AppContextValue {
   // Navigation & filters
   activeTab: AppTab;
@@ -62,10 +60,12 @@ interface AppContextValue {
   submitCommunityPrompt: (payload: SubmitPromptPayload) => Promise<PromptItem>;
   getToolById: (id: string | null) => AiTool | undefined;
 
-  // Admin
+  // Admin (Supabase Auth — no hardcoded PIN)
   isAdminUnlocked: boolean;
-  unlockAdmin: (pin: string) => boolean;
-  lockAdmin: () => void;
+  adminEmail: string | null;
+  isAuthBusy: boolean;
+  loginAdmin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  lockAdmin: () => Promise<void>;
   approveSubmission: (id: string, updates?: Partial<PromptItem>) => Promise<void>;
   rejectSubmission: (id: string, reason: string) => Promise<void>;
   createOfficialPrompt: (prompt: Omit<PromptItem, 'id' | 'copiesCount' | 'createdAt' | 'status'>) => Promise<void>;
@@ -101,9 +101,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [mySubmissionIds, setMySubmissionIds] = useState<string[]>(() =>
     readStorage(STORAGE_KEYS.mySubmissions, [])
   );
-  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() =>
-    readStorage(STORAGE_KEYS.adminSession, false)
-  );
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(false);
+  const [adminEmail, setAdminEmail] = useState<string | null>(null);
+  const [isAuthBusy, setIsAuthBusy] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(isSupabaseConfigured);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
@@ -119,34 +119,84 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Optional Supabase initial sync (falls back cleanly to Local Demo Mode)
+  const syncFromSupabase = useCallback(async () => {
+    if (!supabase) return;
+    try {
+      const [{ data: toolRows, error: toolErr }, { data: promptRows, error: promptErr }] =
+        await Promise.all([
+          supabase.from('ai_tools').select('*').order('trend_score', { ascending: false }),
+          supabase.from('prompts').select('*').order('created_at', { ascending: false }),
+        ]);
+      if (!toolErr && toolRows && toolRows.length > 0) {
+        setTools(toolRows.map(mapDbTool));
+      }
+      if (!promptErr && promptRows && promptRows.length > 0) {
+        setPrompts(promptRows.map(mapDbPrompt));
+      }
+    } catch {
+      // Keep local cache if offline
+    }
+  }, []);
+
+  const checkIsAdminUser = useCallback(async (userId: string): Promise<boolean> => {
+    if (!supabase) return false;
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', userId)
+      .maybeSingle();
+    return !error && Boolean(data?.user_id);
+  }, []);
+
+  // Optional Supabase initial sync & real auth session restore
   useEffect(() => {
     if (!supabase) return;
     let cancelled = false;
+
     (async () => {
       try {
-        const [{ data: toolRows, error: toolErr }, { data: promptRows, error: promptErr }] =
-          await Promise.all([
-            supabase.from('ai_tools').select('*').order('trend_score', { ascending: false }),
-            supabase.from('prompts').select('*').order('created_at', { ascending: false }),
-          ]);
-        if (cancelled) return;
-        if (!toolErr && toolRows && toolRows.length > 0) {
-          setTools(toolRows.map(mapDbTool));
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (!cancelled && session?.user) {
+          const isAdmin = await checkIsAdminUser(session.user.id);
+          if (!cancelled) {
+            setIsAdminUnlocked(isAdmin);
+            setAdminEmail(isAdmin ? (session.user.email ?? null) : null);
+          }
         }
-        if (!promptErr && promptRows && promptRows.length > 0) {
-          setPrompts(promptRows.map(mapDbPrompt));
-        }
-      } catch {
-        // Keep local cache if offline
+
+        await syncFromSupabase();
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     })();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      if (!session?.user) {
+        setIsAdminUnlocked(false);
+        setAdminEmail(null);
+        return;
+      }
+      const isAdmin = await checkIsAdminUser(session.user.id);
+      if (isAdmin) {
+        setIsAdminUnlocked(true);
+        setAdminEmail(session.user.email ?? null);
+        await syncFromSupabase();
+      } else {
+        setIsAdminUnlocked(false);
+        setAdminEmail(null);
+      }
+    });
+
     return () => {
       cancelled = true;
+      subscription.unsubscribe();
     };
-  }, []);
+  }, [checkIsAdminUser, syncFromSupabase]);
 
   // Persist local state
   useEffect(() => writeStorage(STORAGE_KEYS.tools, tools), [tools]);
@@ -154,7 +204,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => writeStorage(STORAGE_KEYS.favorites, favorites), [favorites]);
   useEffect(() => writeStorage(STORAGE_KEYS.recent, recentCopies), [recentCopies]);
   useEffect(() => writeStorage(STORAGE_KEYS.mySubmissions, mySubmissionIds), [mySubmissionIds]);
-  useEffect(() => writeStorage(STORAGE_KEYS.adminSession, isAdminUnlocked), [isAdminUnlocked]);
 
   const approvedPrompts = prompts.filter((p) => p.status === 'approved');
   const pendingSubmissions = prompts.filter((p) => p.status === 'pending');
@@ -272,24 +321,68 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [showToast]
   );
 
-  const unlockAdmin = useCallback(
-    (pin: string) => {
-      if (pin.trim() === DEMO_ADMIN_PIN) {
-        setIsAdminUnlocked(true);
-        setActiveTab('admin');
-        showToast('Admin Panel unlocked');
-        return true;
+  const loginAdmin = useCallback(
+    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      if (!supabase) {
+        return {
+          ok: false,
+          error: 'Connect Supabase first (.env keys) to enable secure admin login.',
+        };
       }
-      showToast('Wrong PIN (demo PIN is 1234)', 'error');
-      return false;
+      const cleanEmail = email.trim();
+      if (!cleanEmail || !password) {
+        return { ok: false, error: 'Please enter both email and password.' };
+      }
+
+      setIsAuthBusy(true);
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+        if (error || !data.user) {
+          const msg = error?.message || 'Invalid email or password.';
+          showToast(msg, 'error');
+          return { ok: false, error: msg };
+        }
+
+        const isAdmin = await checkIsAdminUser(data.user.id);
+        if (!isAdmin) {
+          await supabase.auth.signOut();
+          const msg = 'This account is not listed in the admin_users table.';
+          showToast(msg, 'error');
+          return { ok: false, error: msg };
+        }
+
+        setIsAdminUnlocked(true);
+        setAdminEmail(data.user.email ?? cleanEmail);
+        await syncFromSupabase();
+        setActiveTab('admin');
+        showToast('Signed in to Admin Panel');
+        return { ok: true };
+      } catch {
+        const msg = 'Could not reach Supabase Auth. Check your connection.';
+        showToast(msg, 'error');
+        return { ok: false, error: msg };
+      } finally {
+        setIsAuthBusy(false);
+      }
     },
-    [showToast]
+    [checkIsAdminUser, showToast, syncFromSupabase]
   );
 
-  const lockAdmin = useCallback(() => {
+  const lockAdmin = useCallback(async () => {
+    if (supabase) {
+      try {
+        await supabase.auth.signOut();
+      } catch {
+        // Ignore sign-out errors offline
+      }
+    }
     setIsAdminUnlocked(false);
+    setAdminEmail(null);
     setActiveTab('more');
-    showToast('Admin Panel locked', 'info');
+    showToast('Signed out of Admin Panel', 'info');
   }, [showToast]);
 
   const approveSubmission = useCallback(
@@ -541,7 +634,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         submitCommunityPrompt,
         getToolById,
         isAdminUnlocked,
-        unlockAdmin,
+        adminEmail,
+        isAuthBusy,
+        loginAdmin,
         lockAdmin,
         approveSubmission,
         rejectSubmission,

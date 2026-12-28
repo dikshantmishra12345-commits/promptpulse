@@ -20,14 +20,14 @@ It works right out of the box in **Local Demo Mode** (no account or server requi
 - **One-Tap Copy, Search, Filters & Favorites**: Filter by section, AI tool, task, tier, or trending status. Save favorites locally.
 - **Community Submissions with Creator Credit**: Users can submit their own prompt (or suggest a brand-new trending AI) with their name & handle. Every submission goes to your **Pending Review Queue** — nothing goes public until you check and approve it.
 - **Dynamic Trend Lifecycle (Admin Panel)**:
-  - Open **More → Admin Panel** (demo PIN: `1234`)
+  - Open **More → Admin Panel** (secured with real **Supabase Auth** — no hardcoded PIN in code)
   - Approve, edit, or reject pending user submissions (published live with a verified credit badge!)
   - Add new trending AIs anytime (e.g. a brand-new video generator)
   - Shift status over time: `Trending` → `New` → `Active` → `Fading` → `Archived` (smoothly hides fading AIs without breaking saved prompts)
   - Export/import your entire catalog as a JSON backup
 
-> **Security Note Before Commercial Launch:**  
-> The demo PIN `1234` in Local Demo Mode is only for trying out the app on your phone. Before publishing publicly to users, connect Supabase (steps below) and protect Admin actions with real Supabase Auth (`admin_users` table).
+> **Security:**  
+> There is **no hardcoded PIN or backdoor** anywhere in this repository. Admin actions are verified server-side using Supabase Auth and Row Level Security (`admin_users` table).
 
 ---
 
@@ -51,8 +51,11 @@ pnpm build
 1. Go to [supabase.com](https://supabase.com) and create a free project.
 2. Open **SQL Editor → New Query**, paste the contents of `supabase/schema.sql`, and click **Run**.
 3. Copy `.env.example` to `.env` and fill in your **Project URL** and **Anon Key** (found under Project Settings → API).
-4. In Supabase Auth, create your admin account, then add your user ID to the `admin_users` table so only you can approve prompts and manage trending AIs.
-5. Rebuild (`pnpm build`) — PromptPulse automatically switches from **Local Demo Mode** to **Live Supabase Mode**.
+4. In Supabase Dashboard → **Authentication → Users → Add user**, create your admin account (your email + a strong password). Copy your new user's **User UID**, then run this in **SQL Editor**:
+   ```sql
+   insert into public.admin_users (user_id) values ('PASTE-YOUR-USER-UID-HERE');
+   ```
+5. Rebuild (`pnpm build`) — PromptPulse automatically switches from **Local Demo Mode** to **Live Supabase Mode** and unlocks real email/password login in **More → Admin Panel**.
 
 ---
 

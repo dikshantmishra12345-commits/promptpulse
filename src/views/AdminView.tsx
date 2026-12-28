@@ -29,6 +29,7 @@ export function AdminView() {
     approvedPrompts,
     pendingSubmissions,
     isAdminUnlocked,
+    adminEmail,
     lockAdmin,
     setActiveTab,
     getToolById,
@@ -98,7 +99,7 @@ export function AdminView() {
       <div className="surface-card rounded-3xl p-8 text-center space-y-3">
         <Lock className="mx-auto h-8 w-8 text-violet-400" />
         <p className="text-sm font-bold text-white">Admin Panel is Locked</p>
-        <p className="text-xs text-slate-400">Open the More tab to unlock with your PIN.</p>
+        <p className="text-xs text-slate-400">Sign in with your Supabase admin account in the More tab.</p>
         <button
           onClick={() => setActiveTab('more')}
           className="rounded-xl bg-violet-500 px-4 py-2 text-xs font-semibold text-white"
@@ -208,6 +209,7 @@ export function AdminView() {
           <div>
             <h1 className="text-base font-bold text-white">Creator Admin Dashboard</h1>
             <p className="text-[11px] text-slate-300">
+              {adminEmail ? `${adminEmail} • ` : ''}
               {pendingSubmissions.length} pending • {tools.length} AIs • {prompts.length} total prompts
             </p>
           </div>
@@ -217,7 +219,7 @@ export function AdminView() {
           className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:text-white"
         >
           <Lock className="h-3.5 w-3.5" />
-          Lock
+          Sign Out
         </button>
       </div>
 
