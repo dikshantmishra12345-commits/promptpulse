@@ -1,0 +1,18 @@
+{
+  "name": "PromptPulse",
+  "short_name": "PromptPulse",
+  "description": "Curated prompts for trending AI tools with community submissions and creator credit.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
