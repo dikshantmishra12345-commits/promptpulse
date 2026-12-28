@@ -43,6 +43,7 @@ export function AdminView() {
     deleteTool,
     exportCatalog,
     importCatalog,
+    syncStarterToSupabase,
     isRemoteConnected,
     showToast,
   } = useApp();
@@ -738,6 +739,20 @@ export function AdminView() {
               <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">.env</code>. Full
               beginner steps are inside <code className="rounded bg-slate-800 px-1.5 py-0.5 text-slate-200">README.md</code>.
             </p>
+            {isRemoteConnected && (
+              <div className="pt-1">
+                <button
+                  onClick={syncStarterToSupabase}
+                  className="flex items-center gap-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-4 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30 transition"
+                >
+                  <Upload className="h-4 w-4" />
+                  Upload Starter Catalog to Supabase
+                </button>
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  Safely uploads all 18 starter AIs & curated prompts to your live database (skips duplicates).
+                </p>
+              </div>
+            )}
           </div>
 
           <div className="surface-card rounded-3xl p-5 space-y-3">

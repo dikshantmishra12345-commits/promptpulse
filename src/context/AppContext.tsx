@@ -16,6 +16,8 @@ import {
   copyToClipboard,
   downloadCatalogJson,
   generateId,
+  generateUuid,
+  isUuid,
   readStorage,
   STORAGE_KEYS,
   writeStorage,
@@ -76,6 +78,7 @@ interface AppContextValue {
   deleteTool: (id: string) => Promise<void>;
   exportCatalog: () => void;
   importCatalog: (rawJson: string) => { ok: boolean; message: string };
+  syncStarterToSupabase: () => Promise<void>;
   resetDemoData: () => void;
 
   // Toasts
@@ -258,7 +261,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return [{ promptId: prompt.id, copiedAt: new Date().toISOString() }, ...filtered].slice(0, 20);
       });
 
-      if (supabase) {
+      if (supabase && isUuid(prompt.id)) {
         try {
           await supabase.rpc('increment_prompt_copy', { target_prompt_id: prompt.id });
         } catch {
@@ -272,7 +275,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const submitCommunityPrompt = useCallback(
     async (payload: SubmitPromptPayload): Promise<PromptItem> => {
       const newPrompt: PromptItem = {
-        id: generateId('sub'),
+        id: generateUuid(),
         title: payload.title.trim(),
         task: payload.task.trim(),
         categoryId: payload.categoryId,
@@ -296,6 +299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (supabase) {
         try {
           await supabase.from('prompts').insert({
+            id: newPrompt.id,
             title: newPrompt.title,
             task: newPrompt.task,
             category_id: newPrompt.categoryId,
@@ -402,7 +406,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         })
       );
 
-      if (supabase && approvedItem) {
+      if (supabase && approvedItem && isUuid(id)) {
         try {
           await supabase.from('prompts').update(mapPromptToDb(approvedItem)).eq('id', id);
         } catch {
@@ -429,7 +433,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         )
       );
 
-      if (supabase) {
+      if (supabase && isUuid(id)) {
         try {
           await supabase
             .from('prompts')
@@ -448,7 +452,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (input: Omit<PromptItem, 'id' | 'copiesCount' | 'createdAt' | 'status'>) => {
       const created: PromptItem = {
         ...input,
-        id: generateId('p'),
+        id: generateUuid(),
         copiesCount: 0,
         status: 'approved',
         verified: true,
@@ -478,7 +482,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           return nextItem;
         })
       );
-      if (supabase && nextItem) {
+      if (supabase && nextItem && isUuid(id)) {
         try {
           await supabase.from('prompts').update(mapPromptToDb(nextItem)).eq('id', id);
         } catch {
@@ -494,7 +498,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       setPrompts((prev) => prev.filter((p) => p.id !== id));
       setFavorites((prev) => prev.filter((f) => f !== id));
-      if (supabase) {
+      if (supabase && isUuid(id)) {
         try {
           await supabase.from('prompts').delete().eq('id', id);
         } catch {
@@ -599,6 +603,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [showToast]
   );
 
+  const syncStarterToSupabase = useCallback(async () => {
+    if (!supabase) {
+      showToast('Connect Supabase first.', 'error');
+      return;
+    }
+    try {
+      const { error: toolsError } = await supabase
+        .from('ai_tools')
+        .upsert(SEED_TOOLS.map((t) => mapToolToDb(t)));
+      if (toolsError) throw toolsError;
+
+      const { data: existingRows, error: fetchError } = await supabase
+        .from('prompts')
+        .select('title, category_id');
+      if (fetchError) throw fetchError;
+
+      const existingKeys = new Set(
+        (existingRows ?? []).map((r: { title: string; category_id: string }) => `${r.category_id}::${r.title}`)
+      );
+
+      const toInsert = SEED_PROMPTS.filter(
+        (p) => !existingKeys.has(`${p.categoryId}::${p.title}`)
+      ).map((p) =>
+        mapPromptToDb({
+          ...p,
+          id: generateUuid(),
+        })
+      );
+
+      if (toInsert.length > 0) {
+        const { error: promptError } = await supabase.from('prompts').insert(toInsert);
+        if (promptError) throw promptError;
+      }
+
+      await syncFromSupabase();
+      showToast(
+        toInsert.length > 0
+          ? `Uploaded ${SEED_TOOLS.length} AIs & ${toInsert.length} starter prompts to Supabase!`
+          : 'Starter catalog is already synced to Supabase!'
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to sync starter catalog.';
+      showToast(msg, 'error');
+    }
+  }, [showToast, syncFromSupabase]);
+
   const resetDemoData = useCallback(() => {
     setTools(SEED_TOOLS);
     setPrompts(SEED_PROMPTS);
@@ -648,6 +698,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         deleteTool,
         exportCatalog,
         importCatalog,
+        syncStarterToSupabase,
         resetDemoData,
         toasts,
         showToast,
