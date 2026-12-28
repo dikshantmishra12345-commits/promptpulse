@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090b10" />
+    <title>Install PromptPulse for Android — Official GitHub Release</title>
+    <meta
+      name="description"
+      content="Download the official PromptPulse Android app (v1.0.1) directly from GitHub Releases. Curated prompts for Gemini, ChatGPT, Claude, Claude Code, Codex, Antigravity, Kling, Agnes Video Generator, Midjourney, Suno, NotebookLM & more."
+    />
+    <link rel="icon" type="image/png" href="./icon-512.png" />
+    <style>
+      :root {
+        --bg: #090b10;
+        --card: #101420;
+        --card-2: #0c101b;
+        --border: rgba(148, 163, 184, 0.14);
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --violet: #8b5cf6;
+        --sky: #38bdf8;
+        --emerald: #34d399;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background:
+          radial-gradient(ellipse 80% 45% at 50% -10%, rgba(139, 92, 246, 0.24), transparent 65%),
+          radial-gradient(ellipse 60% 35% at 90% 15%, rgba(56, 189, 248, 0.12), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Arial, sans-serif;
+        line-height: 1.5;
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 20px 18px 64px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 0 28px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: #fff;
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+      }
+      .nav-link {
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(15, 20, 32, 0.7);
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+      .nav-link:hover {
+        border-color: rgba(167, 139, 250, 0.5);
+        color: #fff;
+      }
+
+      /* Hero */
+      .hero {
+        background: linear-gradient(180deg, rgba(20, 24, 39, 0.94), rgba(11, 14, 24, 0.97));
+        border: 1px solid rgba(139, 92, 246, 0.28);
+        border-radius: 28px;
+        padding: 28px 24px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 28px;
+        align-items: center;
+        box-shadow: 0 24px 70px -30px rgba(139, 92, 246, 0.35);
+      }
+      @media (min-width: 760px) {
+        .hero {
+          grid-template-columns: 1.25fr 0.75fr;
+          padding: 36px 36px;
+        }
+      }
+      .app-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .app-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 22px;
+        flex-shrink: 0;
+        box-shadow: 0 12px 32px rgba(139, 92, 246, 0.42);
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #fff;
+      }
+      .dev {
+        font-size: 13px;
+        color: #38bdf8;
+        font-weight: 600;
+        margin-top: 3px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .tagline {
+        margin-top: 16px;
+        color: #cbd5e1;
+        font-size: 15px;
+        max-width: 520px;
+      }
+      .stats {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(9, 11, 16, 0.65);
+        border: 1px solid var(--border);
+        text-align: center;
+      }
+      .stat-val {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+      }
+      .stat-lbl {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .cta-row {
+        margin-top: 22px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .btn-primary {
+        flex: 1 1 210px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 15px 22px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #8b5cf6 0%, #38bdf8 100%);
+        color: #fff;
+        font-weight: 800;
+        font-size: 15px;
+        text-decoration: none;
+        box-shadow: 0 12px 30px -10px rgba(139, 92, 246, 0.6);
+        transition: transform 0.14s ease, opacity 0.14s ease;
+      }
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        opacity: 0.96;
+      }
+      .btn-secondary {
+        flex: 0 1 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 15px 18px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: rgba(15, 20, 32, 0.9);
+        color: #e2e8f0;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        transition: border-color 0.14s ease;
+      }
+      .btn-secondary:hover {
+        border-color: rgba(167, 139, 250, 0.5);
+      }
+      .note-line {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* Phone Mockup */
+      .phone-wrap {
+        display: flex;
+        justify-content: center;
+      }
+      .phone {
+        width: 246px;
+        border-radius: 34px;
+        border: 5px solid #1e2433;
+        background: #090b10;
+        padding: 14px 12px 16px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      }
+      .notch {
+        width: 72px;
+        height: 6px;
+        border-radius: 99px;
+        background: #1e2433;
+        margin: 0 auto 14px;
+      }
+      .mock-hero {
+        border-radius: 16px;
+        padding: 12px;
+        background: linear-gradient(135deg, #1b153a, #0e1726);
+        border: 1px solid rgba(139, 92, 246, 0.35);
+      }
+      .mock-pill {
+        display: inline-block;
+        font-size: 9px;
+        font-weight: 700;
+        color: #c4b5fd;
+        background: rgba(139, 92, 246, 0.2);
+        padding: 2px 7px;
+        border-radius: 99px;
+      }
+      .mock-title {
+        font-size: 13px;
+        font-weight: 800;
+        margin-top: 6px;
+        line-height: 1.25;
+      }
+      .mock-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .mock-tile {
+        border-radius: 12px;
+        padding: 9px 10px;
+        border: 1px solid var(--border);
+        background: #111624;
+      }
+      .mock-tile strong {
+        display: block;
+        font-size: 11px;
+        color: #fff;
+      }
+      .mock-tile span {
+        font-size: 9px;
+        color: #94a3b8;
+      }
+      .mock-card {
+        margin-top: 10px;
+        border-radius: 12px;
+        padding: 10px;
+        background: #0f1422;
+        border: 1px solid rgba(56, 189, 248, 0.25);
+      }
+      .mock-card-top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 9px;
+        color: #38bdf8;
+        font-weight: 700;
+      }
+      .mock-card p {
+        margin-top: 5px;
+        font-size: 9.5px;
+        color: #cbd5e1;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .mock-btn {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        background: #8b5cf6;
+        color: #fff;
+        padding: 5px;
+        border-radius: 8px;
+      }
+
+      /* Sections */
+      section.block {
+        margin-top: 32px;
+      }
+      h2 {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 14px;
+        color: #fff;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .steps {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 18px;
+      }
+      .step-num {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 13px;
+        background: rgba(139, 92, 246, 0.2);
+        color: #c4b5fd;
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        margin-bottom: 10px;
+      }
+      .card h3 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 5px;
+      }
+      .card p {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 680px) {
+        .features {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (min-width: 900px) {
+        .features {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      .verify-box {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .hash-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: #080a0f;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      .hash-row code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 11px;
+        color: #34d399;
+        word-break: break-all;
+        flex: 1;
+      }
+      .copy-hash {
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        background: rgba(52, 211, 153, 0.14);
+        color: #6ee7b7;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        background: rgba(15, 23, 42, 0.8);
+        color: #cbd5e1;
+      }
+      .chip.green {
+        color: #6ee7b7;
+        border-color: rgba(52, 211, 153, 0.3);
+        background: rgba(52, 211, 153, 0.1);
+      }
+
+      footer {
+        margin-top: 40px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: #64748b;
+      }
+      footer a {
+        color: #94a3b8;
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="../">
+          <img src="./icon-512.png" alt="PromptPulse" />
+          <span>PromptPulse</span>
+        </a>
+        <a class="nav-link" href="../">Open Web App →</a>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div>
+            <div class="app-top">
+              <img class="app-icon" src="./icon-512.png" alt="PromptPulse App Icon" />
+              <div>
+                <h1>PromptPulse</h1>
+                <div class="dev">
+                  <span>Official GitHub Release</span>
+                  <span>•</span>
+                  <span>v1.0.1</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="tagline">
+              Multiple battle-tested prompts for every AI &amp; task — Chat, Coding, Video, Image,
+              Song, and Studying. Auto-updated as AI trends rise and fade, with community credits
+              and built-in offline support.
+            </p>
+
+            <div class="stats">
+              <div>
+                <div class="stat-val">189 KB</div>
+                <div class="stat-lbl">Download</div>
+              </div>
+              <div>
+                <div class="stat-val">6</div>
+                <div class="stat-lbl">AI Sections</div>
+              </div>
+              <div>
+                <div class="stat-val">7.0+</div>
+                <div class="stat-lbl">Android</div>
+              </div>
+              <div>
+                <div class="stat-val">Free</div>
+                <div class="stat-lbl">No Ads</div>
+              </div>
+            </div>
+
+            <div class="cta-row">
+              <a
+                class="btn-primary"
+                href="https://github.com/dikshantmishra12345-commits/promptpulse/releases/latest/download/PromptPulse-v1.0.1.apk"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                Download APK (Android)
+              </a>
+              <a class="btn-secondary" href="../">
+                Use on Web / iOS
+              </a>
+            </div>
+
+            <p class="note-line">
+              Signed with APK Signature Scheme v2 &amp; v3 • Package:
+              <code style="color:#cbd5e1">com.promptpulse.app</code>
+            </p>
+          </div>
+
+          <div class="phone-wrap" aria-hidden="true">
+            <div class="phone">
+              <div class="notch"></div>
+              <div class="mock-hero">
+                <span class="mock-pill">⚡ Live AI Trends</span>
+                <div class="mock-title">Multiple prompts for every AI &amp; task</div>
+              </div>
+              <div class="mock-grid">
+                <div class="mock-tile"><strong>Chat</strong><span>Gemini, GPT, Claude</span></div>
+                <div class="mock-tile"><strong>Coding</strong><span>Claude Code, Codex</span></div>
+                <div class="mock-tile"><strong>Video</strong><span>Kling, Agnes, Veo</span></div>
+                <div class="mock-tile"><strong>Image</strong><span>Nano Banana, Flux</span></div>
+                <div class="mock-tile"><strong>Song</strong><span>Suno, Udio</span></div>
+                <div class="mock-tile"><strong>Studying</strong><span>NotebookLM</span></div>
+              </div>
+              <div class="mock-card">
+                <div class="mock-card-top"><span>Kling • Product Ad</span><span>PRO</span></div>
+                <p>Macro orbital camera around [Product] on wet obsidian...</p>
+                <div class="mock-btn">Copy Prompt</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="block">
+          <h2>How to Install on Android (30 Seconds)</h2>
+          <div class="steps">
+            <div class="card">
+              <div class="step-num">1</div>
+              <h3>Download the APK</h3>
+              <p>
+                Tap <strong>Download APK (Android)</strong> above. If Chrome asks
+                <em>"File might be harmful"</em>, tap <strong>Download anyway</strong> (normal for
+                apps outside Play Store).
+              </p>
+            </div>
+            <div class="card">
+              <div class="step-num">2</div>
+              <h3>Open &amp; Allow Install</h3>
+              <p>
+                Tap the downloaded <strong>PromptPulse-v1.0.1.apk</strong> file. If prompted, turn
+                on <strong>Allow from this source</strong> for your browser.
+              </p>
+            </div>
+            <div class="card">
+              <div class="step-num">3</div>
+              <h3>Tap Install &amp; Open</h3>
+              <p>
+                Launch <strong>PromptPulse</strong> from your home screen! New prompts and trending
+                AIs update automatically whenever you're online.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>What's Inside</h2>
+          <div class="features">
+            <div class="card">
+              <h3>6 Curated AI Sections</h3>
+              <p>Chat, Coding, Video, Image, Song, and Studying — each organized by real AI tools.</p>
+            </div>
+            <div class="card">
+              <h3>Quick, Detailed &amp; Pro</h3>
+              <p>Pick a short one-liner or a full expert template for the same AI and task.</p>
+            </div>
+            <div class="card">
+              <h3>Smart Quick-Fill Blanks</h3>
+              <p>Variables like <code>[Topic]</code> turn into live input boxes before you copy.</p>
+            </div>
+            <div class="card">
+              <h3>Community Credits</h3>
+              <p>Submit your best prompts and get featured with verified creator credit after review.</p>
+            </div>
+            <div class="card">
+              <h3>Live Trend Updates</h3>
+              <p>Always stays fresh — trending AIs rise to the top while fading ones step back.</p>
+            </div>
+            <div class="card">
+              <h3>Offline Built-In</h3>
+              <p>Includes a bundled offline copy so your saved prompts open even without internet.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="card verify-box">
+            <h2>Security &amp; Verification</h2>
+            <div class="badge-row">
+              <span class="chip green">✓ APK Signature v2 &amp; v3 Verified</span>
+              <span class="chip">Permission: Internet</span>
+              <span class="chip">Permission: Network State</span>
+              <span class="chip">No Camera / Mic / Contacts</span>
+            </div>
+            <p style="font-size:12px;color:#94a3b8;">
+              Official SHA-256 Checksum for <code>PromptPulse-v1.0.1.apk</code> (also attached to
+              <a style="color:#38bdf8" href="https://github.com/dikshantmishra12345-commits/promptpulse/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>):
+            </p>
+            <div class="hash-row">
+              <code id="sha256">a5eb2031b6eb32a35dd99954dd529d38d3b31b773571be710d7576b6e4196481</code>
+              <button class="copy-hash" id="copyBtn" type="button">Copy</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>© 2026 PromptPulse • All Rights Reserved</span>
+        <div style="display:flex;gap:14px;">
+          <a href="../">Web App</a>
+          <a href="https://github.com/dikshantmishra12345-commits/promptpulse/releases/latest" target="_blank" rel="noreferrer">Releases</a>
+          <a href="https://github.com/dikshantmishra12345-commits/promptpulse" target="_blank" rel="noreferrer">GitHub</a>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      document.getElementById('copyBtn').addEventListener('click', async function () {
+        const text = document.getElementById('sha256').textContent.trim();
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const el = document.createElement('textarea');
+          el.value = text;
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand('copy');
+          document.body.removeChild(el);
+        }
+        this.textContent = 'Copied!';
+        setTimeout(() => (this.textContent = 'Copy'), 1600);
+      });
+    </script>
+  </body>
+</html>
