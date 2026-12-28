@@ -4,6 +4,7 @@ dist
 .env.local
 *.log
 *.tsbuildinfo
+*.idsig
 .DS_Store
 android/app/build
 android/.gradle

@@ -29,9 +29,9 @@ import android.widget.ProgressBar;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
-    private static final String LIVE_URL = "https://promptpulse-chi.vercel.app/";
+    private static final String LIVE_URL = "https://dikshantmishra12345-commits.github.io/promptpulse/";
     private static final String OFFLINE_URL = "file:///android_asset/www/index.html";
-    private static final String APP_HOST = "promptpulse-chi.vercel.app";
+    private static final String APP_HOST = "dikshantmishra12345-commits.github.io";
     private static final int FILE_CHOOSER_REQUEST = 1001;
 
     private WebView webView;
@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-        settings.setUserAgentString(settings.getUserAgentString() + " PromptPulseAndroid/1.0");
+        settings.setUserAgentString(settings.getUserAgentString() + " PromptPulseAndroid/1.0.1");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -125,7 +125,7 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 String host = uri.getHost();
-                if (APP_HOST.equalsIgnoreCase(host)) {
+                if (APP_HOST.equalsIgnoreCase(host) && uri.getPath() != null && uri.getPath().startsWith("/promptpulse")) {
                     return false;
                 }
                 openExternally(uri);

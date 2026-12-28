@@ -54,7 +54,7 @@ export function MoreView() {
           <div>
             <h2 className="text-base font-bold text-white">PromptPulse Status</h2>
             <p className="text-xs text-slate-400 mt-0.5">
-              Ready for GitHub, web hosting & Google Play Store (Capacitor)
+              Hosted on GitHub Pages • APK on GitHub Releases
             </p>
           </div>
           <span
@@ -220,7 +220,7 @@ export function MoreView() {
             </h2>
             <p className="text-xs text-slate-300/85 truncate">
               {isAndroidApp
-                ? 'Installed v1.0.0 • Auto-syncing with live updates'
+                ? 'Installed v1.0.1 • Auto-syncing with live updates'
                 : 'Install the lightweight APK (189 KB) with offline mode'}
             </p>
           </div>

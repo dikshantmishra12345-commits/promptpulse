@@ -805,7 +805,7 @@ export function AdminView() {
           </div>
 
           <p className="text-[11px] text-slate-500 text-center">
-            PromptPulse v1.0 • Commercial GitHub & Play Store Starter
+            PromptPulse v1.0.1 • Hosted on GitHub Pages • All Rights Reserved
           </p>
         </div>
       )}

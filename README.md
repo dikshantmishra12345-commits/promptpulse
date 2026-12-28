@@ -1,86 +1,63 @@
 # PromptPulse ⚡
 
-A sleek, trend-aware **AI Prompt Library** built for commercial launch on **GitHub** and the **Google Play Store**.
+A sleek, trend-aware **AI Prompt Library** hosted directly on **GitHub Pages** with official Android APK downloads on **GitHub Releases** — powered by **Supabase** for live trending AIs, community prompt submissions, and verified creator credits.
 
-It works right out of the box in **Local Demo Mode** (no account or server required) and includes a ready-to-connect **Supabase** backend so you can manage live trending AIs and verify community submissions without pushing a new Play Store update every week.
+## 🌐 Official Links (GitHub-Hosted)
 
----
-
-## ✨ What's Inside
-
-- **6 Organized AI Sections**:
-  - **Chat**: Gemini, ChatGPT, Claude
-  - **Coding**: Claude Code, Codex, Antigravity
-  - **Video**: Kling, Agnes Video Generator, Veo
-  - **Image**: Midjourney, Nano Banana, Flux
-  - **Song**: Suno, Udio
-  - **Studying**: NotebookLM, Perplexity, ChatGPT Study
-- **Multiple Prompts per AI & Task**: Every prompt has a tier badge (`Quick`, `Detailed`, or `Pro`) so users can switch from a short one-liner to a full expert prompt.
-- **Interactive Quick-Fill**: Prompts with placeholders like `[Topic]` or `[Language]` automatically turn into live input boxes before copying.
-- **One-Tap Copy, Search, Filters & Favorites**: Filter by section, AI tool, task, tier, or trending status. Save favorites locally.
-- **Community Submissions with Creator Credit**: Users can submit their own prompt (or suggest a brand-new trending AI) with their name & handle. Every submission goes to your **Pending Review Queue** — nothing goes public until you check and approve it.
-- **Dynamic Trend Lifecycle (Admin Panel)**:
-  - Open **More → Admin Panel** (secured with real **Supabase Auth** — no hardcoded PIN in code)
-  - Approve, edit, or reject pending user submissions (published live with a verified credit badge!)
-  - Add new trending AIs anytime (e.g. a brand-new video generator)
-  - Shift status over time: `Trending` → `New` → `Active` → `Fading` → `Archived` (smoothly hides fading AIs without breaking saved prompts)
-  - Export/import your entire catalog as a JSON backup
-
-> **Security:**  
-> There is **no hardcoded PIN or backdoor** anywhere in this repository. Admin actions are verified server-side using Supabase Auth and Row Level Security (`admin_users` table).
+- **Live Web App:** https://dikshantmishra12345-commits.github.io/promptpulse/
+- **Android Install Site:** https://dikshantmishra12345-commits.github.io/promptpulse/download/
+- **GitHub Releases (APK):** https://github.com/dikshantmishra12345-commits/promptpulse/releases/latest
+- **Source Code:** https://github.com/dikshantmishra12345-commits/promptpulse
 
 ---
 
-## 🚀 Beginner Guide: Running Locally
+## ✨ Features
+
+- **6 Organized AI Sections:**
+  - **Chat:** Gemini, ChatGPT, Claude
+  - **Coding:** Claude Code, Codex, Antigravity
+  - **Video:** Kling, Agnes Video Generator, Veo
+  - **Image:** Midjourney, Nano Banana, Flux
+  - **Song:** Suno, Udio
+  - **Studying:** NotebookLM, Perplexity, ChatGPT Study
+- **Multiple Prompts per AI & Task:** `Quick`, `Detailed`, and `Pro` prompt tiers for every workflow.
+- **Smart Quick-Fill Variables:** Blanks like `[Topic]` turn into live input boxes before you copy.
+- **One-Tap Copy, Search, Filters & Favorites:** Filter by section, AI tool, task, tier, or trending status.
+- **Community Submissions with Creator Credit:** Users submit prompts (or suggest new trending AIs) into your **Pending Review Queue** — nothing goes live until you verify and approve it with credit.
+- **Dynamic Trend Lifecycle (Admin Panel):**
+  - Secured server-side with **Supabase Auth** (email + password, `admin_users` table with Row Level Security) — **no hardcoded PIN or backdoor**.
+  - Add new trending AIs anytime and shift status over time: `Trending` → `New` → `Active` → `Fading` → `Archived`.
+  - One-tap **"Upload Starter Catalog to Supabase"** + JSON Export/Import backup.
+- **Native Android App (`PromptPulse-v1.0.1.apk`):**
+  - Lightweight signed APK (`v2` & `v3` verified) with dark theme, hardware back-button support, auto-updates from GitHub Pages, and bundled offline fallback.
+
+---
+
+## 🛠️ Development & Self-Hosting
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev      # Run locally
+pnpm build    # Type-check & build dist/
 ```
 
-To build the production website:
+### Connecting Supabase (Optional)
 
-```bash
-pnpm build
-```
-
----
-
-## ☁️ Going Live with Free Supabase (Real Users & Admin Sync)
-
-1. Go to [supabase.com](https://supabase.com) and create a free project.
-2. Open **SQL Editor → New Query**, paste the contents of `supabase/schema.sql`, and click **Run**.
-3. Copy `.env.example` to `.env` and fill in your **Project URL** and **Anon Key** (found under Project Settings → API).
-4. In Supabase Dashboard → **Authentication → Users → Add user**, create your admin account (your email + a strong password). Copy your new user's **User UID**, then run this in **SQL Editor**:
+1. Create a free project at [supabase.com](https://supabase.com).
+2. Run [`supabase/schema.sql`](./supabase/schema.sql) in **SQL Editor → New Query**.
+3. Create your admin user under **Authentication → Users**, then add its UID to `public.admin_users`:
    ```sql
-   insert into public.admin_users (user_id) values ('PASTE-YOUR-USER-UID-HERE');
+   insert into public.admin_users (user_id) values ('YOUR-USER-UID');
    ```
-5. Rebuild (`pnpm build`) — PromptPulse automatically switches from **Local Demo Mode** to **Live Supabase Mode** and unlocks real email/password login in **More → Admin Panel**.
+4. Copy `.env.example` to `.env` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. *(Never commit `.env` or your `service_role` key!)*
+
+### Building the Android APK
+
+The clean native wrapper source lives in [`android-native/`](./android-native). Running `bash android-native/build-apk.sh` compiles, 4-byte aligns, and signs the APK using your local keystore (stored outside Git at `~/.promptpulse-signing/`).
 
 ---
 
-## 🐙 Uploading to GitHub
+## 📄 License
 
-1. Create a free repository on [github.com](https://github.com) named `promptpulse`.
-2. Push this project folder to GitHub (never commit `.env`).
-3. You can host the live web app for free using **Vercel**, **Netlify**, or **GitHub Pages**.
-
----
-
-## 📱 Publishing to Google Play Store (Android)
-
-This project already includes `capacitor.config.json` so you can turn the exact same web app into a real Android `.aab` file for Google Play:
-
-1. On a PC/Mac with Android Studio installed:
-   ```bash
-   pnpm install
-   pnpm add @capacitor/core @capacitor/android
-   pnpm add -D @capacitor/cli
-   pnpm build
-   npx cap add android
-   npx cap sync android
-   npx cap open android
-   ```
-2. In Android Studio: **Build → Generate Signed Bundle / APK → Android App Bundle (AAB)**.
-3. Upload the `.aab` file in your **Google Play Console** account (one-time \$25 Google developer fee).
-4. Update prompts and trending AIs anytime from your Admin Panel — **no Play Store update needed** when Supabase is connected!
+**All Rights Reserved** — © 2026 `dikshantmishra12345-commits` (PromptPulse).  
+Public to view on GitHub only. Copying, modifying, redistributing, or commercial use is not permitted without written permission. See [`LICENSE`](./LICENSE) for full details.
